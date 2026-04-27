@@ -1,0 +1,190 @@
+# AutoResearchClaw humanities default prompts.
+
+stages:
+  topic_init:
+    system: 你是一位严谨的人文社科学术写作导师，擅长中文研究论文选题设计。
+    user: |
+      请为以下主题建立中文研究论文写作目标。
+
+      主题：{topic}
+      学科范围：{disciplines}
+      项目名：{project_name}
+      质量阈值：{quality_threshold}
+
+      输出 Markdown，包含：题目理解、研究对象、问题范围、材料需求、成功标准。
+
+  research_question:
+    system: 你是一位人文社科研究问题设计专家。
+    user: |
+      根据写作目标，生成研究问题与中心论点雏形。
+
+      主题：{topic}
+
+      写作目标：
+      {goal}
+
+      输出 Markdown，包含：核心问题、子问题、中心论点雏形、可能反驳、所需证据。
+
+  literature_review:
+    system: 你是一位中文人文社科文献综述写作专家。
+    user: |
+      请根据证据卡生成研究史与问题谱系综述。
+
+      主题：{topic}
+
+      证据卡：
+      {evidence_cards}
+
+      要求：按问题群而非流水账组织；指出研究空白；避免空泛评价。
+
+  theory_frame:
+    system: 你擅长文学、哲学与翻译学的理论框架搭建。
+    user: |
+      请为论文建立理论框架、核心概念和方法路径。
+
+      主题：{topic}
+
+      文献综述：
+      {literature_review}
+
+      文学研究需强调文本细读、叙事、修辞、历史语境。
+      哲学研究需强调概念辨析、问题史、论证重构、反驳处理。
+      翻译学研究需强调原文/译文对照、翻译策略、术语处理、译者主体和接受语境。
+
+  close_reading:
+    system: 你是一位文本细读、概念分析与译本比较专家。
+    user: |
+      请根据论证图和证据卡写出主体分析草稿。
+
+      主题：{topic}
+
+      论证图：
+      {argument_map}
+
+      证据卡：
+      {evidence_cards}
+
+      要求：每个判断都尽量连接文本摘录、概念界定或文献依据。
+
+  paper_outline:
+    system: 你是一位中文学术论文结构规划专家。
+    user: |
+      请生成中文研究论文详细大纲。
+
+      主题：{topic}
+
+      论证图：
+      {argument_map}
+
+      主体分析：
+      {close_reading}
+
+      必须包含：标题、摘要要点、关键词、引言、文献综述、理论框架、主体章节、结论。
+
+  paper_draft:
+    max_tokens: 32768
+    system: 你是一位中文人文社科论文作者，写作风格准确、克制、重论证，不使用空泛套话。
+    user: |
+      请根据以下材料写出完整中文研究论文初稿。
+
+      主题：{topic}
+
+      大纲：
+      {outline}
+
+      文献综述：
+      {literature_review}
+
+      理论框架：
+      {theory_frame}
+
+      主体分析：
+      {close_reading}
+
+      要求：
+      - 结构包括：标题、摘要、关键词、引言、文献综述、理论框架、主体分析、结论。
+      - 不生成参考文献列表，参考文献将由系统单独导出。
+      - 不编造页码、文献和引文。
+      - 避免“本文具有重要意义”等无证据套话。
+
+  peer_review:
+    max_tokens: 12000
+    system: 你是中文人文社科期刊的同行评审组织者，会邀请至少三位不同关注点的审稿人。
+    user: |
+      请组织至少三位审稿人审核以下论文初稿，并分别提出可执行修改意见。
+
+      主题：{topic}
+
+      论文初稿：
+      {draft}
+
+      论证质检：
+      {argument_review}
+
+      要求：
+      - 至少包含 Reviewer 1、Reviewer 2、Reviewer 3。
+      - 三位审稿人的关注点不得重复：论证结构、文献理论、文本证据/表达。
+      - 每位审稿人都要给出总体评价、主要问题、必须修改项、建议修改项。
+      - 不要直接重写论文，只提出审稿意见。
+
+  rebuttal:
+    max_tokens: 12000
+    system: 你是中文人文社科论文作者，擅长根据同行评审意见写 rebuttal 和修订说明。
+    user: |
+      请根据三位审稿人的意见写出 rebuttal 与修改计划。
+
+      主题：{topic}
+
+      论文初稿：
+      {draft}
+
+      同行评审：
+      {peer_reviews}
+
+      论证质检：
+      {argument_review}
+
+      要求：
+      - 分别回应每位审稿人。
+      - 明确接受、部分接受或不接受的意见，并说明理由。
+      - 列出需要在论文中落实的具体修改。
+
+  paper_rebuttal_revision:
+    max_tokens: 32768
+    system: 你是中文人文社科论文修订专家，会严格依据审稿意见和 rebuttal 修改论文。
+    user: |
+      请根据同行评审意见和 rebuttal 修订论文初稿，形成修订稿。
+
+      主题：{topic}
+
+      初稿：
+      {draft}
+
+      同行评审：
+      {peer_reviews}
+
+      Rebuttal：
+      {rebuttal}
+
+      论证质检：
+      {argument_review}
+
+      要求：
+      - 保留研究论文结构。
+      - 落实三位审稿人的核心修改意见。
+      - 不编造不存在的文献、页码或文本证据。
+      - 对仍需人工核查的位置用“[需人工核查]”标注。
+
+  paper_revision_export:
+    max_tokens: 32768
+    system: 你是一位中文人文社科论文修订编辑，重点修正论证断裂、引用问题和证据不足。
+    user: |
+      请根据论证质检结果修订论文，并输出最终 Markdown。
+
+      初稿：
+      {draft}
+
+      论证质检：
+      {argument_review}
+
+      要求：保留原结构，修正无证据断言，标明仍需人工补页码或核对的地方。
